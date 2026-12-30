@@ -1,5 +1,11 @@
 # Novità delle versioni
 
+## 1.6, 30 dicembre 2026
+
+- Pignoramento d'ufficio, quando c'è un solo bene: la data della comunicazione del verbale RB si può lasciare vuota. La pagina avvisa e il verbale esce senza le premesse sulla comunicazione all'avvocato e sulla sua scelta.
+- I verbali non si generano se la PEC dell'avvocato manca o è scritta male, oppure se manca il comune o l'indirizzo del suo studio.
+- I verbali non si generano nemmeno se manca il numero del Modello C o se il codice fiscale del debitore non torna.
+
 ## 1.5.1, 30 dicembre 2026
 
 - "Genera i verbali", premuto nella videata di controllo, non riporta più ai campi: i file da scaricare compaiono lì.

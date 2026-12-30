@@ -342,6 +342,10 @@ document.getElementById('si').onclick = () => {
 <script>{
 /* la versione più recente sta in testa: il suo numero compare in fondo alla pagina */
 const NOVITA = [
+  { v: '1.6', testo: [
+    'Pignoramento d\'ufficio, quando c\'è un solo bene: la data della comunicazione del verbale RB si può lasciare vuota. La pagina avvisa e il verbale esce senza le premesse sulla comunicazione all\'avvocato e sulla sua scelta.',
+    'I verbali non si generano se la PEC dell\'avvocato manca o è scritta male, oppure se manca il comune o l\'indirizzo del suo studio.',
+    'I verbali non si generano nemmeno se manca il numero del Modello C o se il codice fiscale del debitore non torna.' ] },
   { v: '1.5.1', testo: [
     '"Genera i verbali", premuto nella videata di controllo, non riporta più ai campi: i file da scaricare compaiono lì.' ] },
   { v: '1.5', testo: [
@@ -865,8 +869,10 @@ function modello(d, terzi, etichetta, nomeUff) {
   v.puntato(['Visto l’atto di precetto notificato il ', [prec.data_notifica, 'b'], " per l'importo di euro ",
     [euro(importo), 'b'], ' (', [inLettere(importo), 'b'], ') e successive;']);
   v.puntato(['Vista l’istanza “Ricerca Beni” telematica, presentata il ', [d.data_istanza_ricerca, 'b'], ';']);
-  v.puntato(['Vista la comunicazione a mezzo PEC del verbale “Ricerca Beni”, datata ', [d.data_comunicazione_verbale, 'b'], ';']);
-  v.puntato(['Vista la scelta effettuata dal procuratore del creditore a mezzo PEC, ai sensi dell’art. 492 bis c.p.c. comma 8°;']);
+  if (d.data_comunicazione_verbale) {   // senza data il pignoramento è d'ufficio (un solo bene): niente comunicazione e niente scelta
+    v.puntato(['Vista la comunicazione a mezzo PEC del verbale “Ricerca Beni”, datata ', [d.data_comunicazione_verbale, 'b'], ';']);
+    v.puntato(['Vista la scelta effettuata dal procuratore del creditore a mezzo PEC, ai sensi dell’art. 492 bis c.p.c. comma 8°;']);
+  }
   v.par(['Considerato che dalle ricerche effettuate, risulta l’esistenza di crediti del debitore, io sottoscritto Funzionario U.N.E.P., addetto all’intestato Ufficio, munito degli atti sopra richiamati, ai sensi dell\'articolo 492 Bis, 5° comma del C.P.C.'], { before: 4 });
 
   v.sezione('HO PIGNORATO');
@@ -2761,14 +2767,18 @@ function controlli(d) {
   if (!d.ufficio_sede) err.push("manca: sede dell'ufficio UNEP");
   if (!d.ufficiale) err.push('manca: funzionario che firma');
   for (const [e, v] of [['cronologico RB', d.cron_rb], ['creditore', d.creditore.nome], ['avvocato', d.creditore.avvocato.nome],
-    ['debitore', d.debitore.nome], ['codice fiscale del debitore', d.debitore.codice_fiscale]]) if (!v) err.push('manca: ' + e);
+    ['debitore', d.debitore.nome], ['codice fiscale del debitore', d.debitore.codice_fiscale],
+    [`numero Mod. ${d.mod_tipo}`, d.mod_c], ["comune dello studio dell'avvocato", d.creditore.avvocato.comune], ["indirizzo dello studio dell'avvocato", d.creditore.avvocato.indirizzo]]) if (!v) err.push('manca: ' + e);
   if (!d.titoli.length) err.push('manca: titolo esecutivo');
   d.titoli.forEach((t, i) => {
     if (!SENZA_SEDE.includes(t.autorita_tipo) && !t.sede) err.push(`titolo ${i + 1}: manca la sede`);
     if (!t.data) err.push(`titolo ${i + 1}: manca la data`);
   });
-  for (const [e, v] of [["data dell'istanza", d.data_istanza_ricerca], ['data della comunicazione RB', d.data_comunicazione_verbale],
-    ['data di notifica del precetto', d.precetto.data_notifica]]) if (!v) err.push('manca: ' + e);
+  for (const [e, v] of [["data dell'istanza", d.data_istanza_ricerca], ['data di notifica del precetto', d.precetto.data_notifica]]) if (!v) err.push('manca: ' + e);
+  if (!d.data_comunicazione_verbale) {
+    if ($('data_comunic').validity.badInput) err.push('data della comunicazione RB incompleta: completarla o cancellarla');
+    else avv.push("data della comunicazione RB vuota: il verbale esce come pignoramento d'ufficio, senza le premesse sulla comunicazione all'avvocato e sulla sua scelta. Se la comunicazione c'è stata, scrivi la data");
+  }
   if (!d.precetto.importo) err.push(val('prec_importo') ? 'importo del precetto non valido' : 'manca: importo del precetto');
   if (!d.terzi.length) err.push('nessun terzo indicato');
   for (const t of d.terzi) {
@@ -2779,11 +2789,10 @@ function controlli(d) {
   const pn = $('prec_notifica').value, da = $('data_atto').value;
   if (pn && da && giorni(da, pn) < 10) err.push('dalla notifica del precetto non sono passati 10 giorni (art. 480 c.p.c.)');
   if (pn && da && giorni(da, pn) > 90) avv.push("precetto notificato da oltre 90 giorni: verificare l'efficacia (art. 481 c.p.c.)");
-  const cfDeb = d.debitore.codice_fiscale.replace(/\s/g, '').toUpperCase(), pecAvv = d.creditore.avvocato.pec.trim();
-  if (cfDeb && !Estrai492.codiceValido(cfDeb)) avv.push(`codice fiscale del debitore da ricontrollare: in ${cfDeb} ${/^([A-Z0-9]{16}|\d{11})$/.test(cfDeb) ? 'il carattere di controllo non torna' : 'il numero dei caratteri non è giusto'}`);
-  if (!pecAvv) avv.push("manca la PEC dell'avvocato");
-  else if (!/^[^\s@,;]+@[A-Z0-9-]+(\.[A-Z0-9-]+)*\.[A-Z]{2,}$/i.test(pecAvv)) avv.push(`PEC dell'avvocato scritta male: ${pecAvv}`);
-  if (!d.mod_c) avv.push(`numero Mod. ${d.mod_tipo} non indicato`);
+  const cfDeb = d.debitore.codice_fiscale.replace(/\s/g, '').toUpperCase(), pecAvv = (d.creditore.avvocato.pec || (elenco.get('AVV. ' + d.creditore.avvocato.nome) || {}).pec || '').trim();   // vuota: vale quella del registro, come nella generazione
+  if (cfDeb && !Estrai492.codiceValido(cfDeb)) err.push(`codice fiscale del debitore da ricontrollare: in ${cfDeb} ${/^([A-Z0-9]{16}|\d{11})$/.test(cfDeb) ? 'il carattere di controllo non torna' : 'il numero dei caratteri non è giusto'}`);
+  if (!pecAvv) err.push("manca: PEC dell'avvocato");
+  else if (!/^[^\s@,;]+@[A-Z0-9-]+(\.[A-Z0-9-]+)*\.[A-Z]{2,}$/i.test(pecAvv)) err.push(`PEC dell'avvocato scritta male: ${pecAvv}`);
   return [err, avv];
 }
 function aggiorna() {
@@ -2800,6 +2809,7 @@ function aggiorna() {
 }
 $('modulo').addEventListener('input', aggiorna);
 $('modulo').addEventListener('change', aggiorna);
+for (const e of ['keyup', 'blur']) $('data_comunic').addEventListener(e, aggiorna);   // una data scritta a metà non fa scattare "input"
 
 /* ------------------------------------------------ generazione */
 const BASE = Uint8Array.from(atob(BASE_ZIP), ch => ch.charCodeAt(0));
@@ -3445,7 +3455,7 @@ function riepilogo() {
   }).join('');
   $('riep_corpo').innerHTML = `<ul class="msg">${err.map(e => `<li class="e">${esc(e)}</li>`).join('')}${avv.map(e => `<li class="w">${esc(e)}</li>`).join('')}</ul>` +
     art('#23687a', '1. Atto', '<dl>' + r('Cronologico RB', v(d.cron_rb)) + r('Numero Mod. ' + esc(d.mod_tipo), v(d.mod_c, giallo('mod_c'))) + r("Data dell'atto", v(data('data_atto'))) + r('Funzionario che firma', v(d.ufficiale)) +
-      r('Istanza di ricerca beni', v(data('data_istanza'))) + r('Comunicazione del verbale RB', v(data('data_comunic'))) +
+      r('Istanza di ricerca beni', v(data('data_istanza'))) + r('Comunicazione del verbale RB', data('data_comunic') || ($('data_comunic').validity.badInput ? v('', 0, 'incompleta') : "non c'è (pignoramento d'ufficio)")) +
       r('Ufficio UNEP', v(d.ufficio_sede && (d.ufficio_tipo === 'CORTE' ? "Corte d'Appello di " : 'Tribunale di ') + d.ufficio_sede)) + r('Luogo della firma', v(d.luogo)) + '</dl>', 'atto') +
     '<div class="tre">' +
     art('#3a6b4a', '2. Creditore e difensore', '<dl>' + r('Creditore', v(d.creditore.nome, giallo('creditore'))) + r('Avvocato', v(a.nome, giallo('avv_nome'))) + r("PEC dell'avvocato", v(pecAvv, a.pec ? giallo('avv_pec') : true), 1) +
