@@ -1,5 +1,9 @@
 # Novità delle versioni
 
+## 1.5.1, 30 dicembre 2026
+
+- "Genera i verbali", premuto nella videata di controllo, non riporta più ai campi: i file da scaricare compaiono lì.
+
 ## 1.5, 30 dicembre 2026
 
 - Nel riquadro 6 c'è il pulsante "Controlla tutti i dati in una videata": atto, parti, titolo, precetto e terzi si leggono tutti insieme, prima di generare i verbali.
