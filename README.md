@@ -4,7 +4,7 @@ Pagina che scrive i verbali di pignoramento presso terzi ex art. 492-bis c.p.c. 
 
 È un solo file HTML: si apre nel browser con un doppio clic, senza installare niente, e funziona anche senza rete. I dati inseriti restano sul computer.
 
-Versione attuale: 1.4 del 29 dicembre 2026.
+Versione attuale: 1.5 del 30 dicembre 2026. Che cosa è cambiato si legge nelle [novità delle versioni](CHANGELOG.md).
 
 ## Come si scarica
 
@@ -12,7 +12,7 @@ Versione attuale: 1.4 del 29 dicembre 2026.
 2. Cliccare il file con il tasto destro e scegliere Estrai tutto.
 3. Nella cartella estratta fare doppio clic su "Verbali 492-bis.html".
 
-La cartella contiene anche il [manuale d'uso](Verbali%20492-bis%2C%20manuale%20d%27uso%201.4.pdf) e l'icona per un eventuale collegamento sul desktop.
+La cartella contiene anche il [manuale d'uso](Verbali%20492-bis%2C%20manuale%20d%27uso%201.4.pdf), scritto per la versione 1.4, e l'icona per un eventuale collegamento sul desktop.
 
 ## Aggiornamenti
 

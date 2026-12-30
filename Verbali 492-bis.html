@@ -145,6 +145,36 @@ header .fascicoli{display:flex;gap:8px;flex-wrap:wrap}
 #domanda .riga{margin:0}
 #domanda button.pieno{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 #domanda button.pericolo{background:var(--err);border-color:var(--err);color:#fff;font-weight:600}
+/* videata di controllo: sola lettura, stessi colori dei riquadri */
+#riep{border:0;padding:0;margin:0;width:100vw;height:100vh;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}
+#riep[open]{display:flex;flex-direction:column}
+#riep .su{background:#24303f;color:#fff;padding:9px 20px;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+#riep .su h2{margin:0;font-size:19px;color:#fff;flex:1}
+#riep .su span{font-size:13.5px;display:flex;align-items:center;gap:6px}
+#riep .su i{width:16px;height:16px;border-radius:3px;border:1px solid #d9b400;background:#fff3b0}
+#riep .su i.no{border-color:#a4262c;background:#fbd5d5}
+#riep .su button{font-weight:600}
+#riep .su b{background:#fbeaea;color:var(--err);border-radius:6px;padding:7px 10px;font-size:13px}
+#riep .su #riep_genera{background:#1d6b3a;border-color:#fff;color:#fff}
+#riep .su #riep_genera:disabled{opacity:.45;cursor:not-allowed}
+#riep .tutto{flex:1;overflow:auto;padding:10px 20px 14px;display:grid;gap:10px;align-content:start;grid-auto-rows:max-content}
+#riep .tre{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){#riep .tre{grid-template-columns:minmax(0,1fr)}}
+#riep article{background:#fff;border:1px solid var(--k);border-radius:7px;overflow:hidden}
+#riep h3{margin:0;padding:4px 12px;font-size:13.5px;color:#fff;background:var(--k)}
+#riep dl{margin:0;padding:7px 12px 9px;display:grid;gap:5px}
+#riep .atto dl{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 14px}
+#riep dt{font-size:11.5px;color:#4b5563;line-height:1.25}
+#riep dd{margin:0;font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#riep dd.gr{font-size:19px;letter-spacing:.02em}
+#riep .gi{background:#fff3b0;box-shadow:0 0 0 1px #d9b400;border-radius:3px;padding:0 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#riep .no{background:#fbd5d5;color:#a4262c;box-shadow:0 0 0 1px #a4262c;border-radius:3px;padding:0 5px}
+#riep table{width:100%;border-collapse:collapse;font-size:14px}
+#riep th{font-size:11.5px;font-weight:400;color:#4b5563;text-align:left;padding:4px 12px 2px}
+#riep td{padding:4px 12px;border-top:1px solid #ecdccf;font-weight:600;overflow-wrap:anywhere}
+#riep td:first-child,#riep th:first-child{width:34px;color:#4b5563;font-weight:400}
+#riep ul.msg{margin:0;display:flex;flex-wrap:wrap;gap:6px}#riep ul.msg li{margin:0}#riep ul.msg:empty{display:none}
+#apri_riep{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -180,6 +210,7 @@ document.getElementById('si').onclick = () => {
 </div>
 
 <div id="ripresa" role="status" data-bloccato inert hidden><div id="ripresa_detto" hidden><span id="ripresa_testo"></span> <button id="ripresa_via" type="button">Ho capito</button></div><ul id="ripresa_altre"></ul></div>
+<dialog id="riep" aria-labelledby="riep_tit"><div class="su"><h2 id="riep_tit">Controllo dei dati</h2><span><i></i>inserito in automatico, da controllare</span><span><i class="no"></i>manca</span><button id="riep_via" type="button">Torna ai campi</button><b>Hai controllato tutti i dati sugli atti?</b><button id="riep_genera" type="button">Genera i verbali</button></div><div class="tutto" id="riep_corpo"></div></dialog>
 <dialog id="domanda" aria-labelledby="dom_testo"><p id="dom_testo"></p><div class="riga" id="dom_risposte"></div></dialog>
 
 <div class="wrap" data-bloccato inert>
@@ -285,6 +316,7 @@ document.getElementById('si').onclick = () => {
   <section>
     <h2>6. Controllo e generazione</h2>
     <ul class="msg" id="msg"></ul>
+    <button id="apri_riep" type="button" style="width:100%">Controlla tutti i dati in una videata</button>
     <div class="avvertenza breve">Hai controllato tutti i dati sugli atti?</div>
     <button class="prim" id="genera" type="button">Genera i verbali</button>
     <div class="file" id="file"></div>
@@ -307,6 +339,11 @@ document.getElementById('si').onclick = () => {
 <script>{
 /* la versione più recente sta in testa: il suo numero compare in fondo alla pagina */
 const NOVITA = [
+  { v: '1.5', testo: [
+    '"Controlla tutti i dati in una videata", nel riquadro 6: atto, parti, titolo, precetto e terzi si leggono tutti insieme, prima di generare i verbali.',
+    'La videata si legge soltanto: i campi non cambiano e quelli gialli restano gialli. I dati che mancano sono in rosso.',
+    'Se i dati sono giusti, i verbali si generano direttamente dalla videata, con "Genera i verbali".',
+    'Se una PEC non è stata scritta ma è nel registro della pagina, la videata mostra in giallo quella che andrà nel verbale.' ] },
   { v: '1.4', testo: [
     'I dati di ogni pignoramento stanno nel suo file, non nel browser: lo zip dei verbali li contiene già. Per finire un lavoro un\'altra volta c\'è "Salva pignoramento", che scarica un file da mettere nella cartella del pignoramento.',
     '"Riapri pignoramento" apre lo zip dei verbali o il file dei dati, anche quelli già fatti con le versioni precedenti.',
@@ -3379,6 +3416,52 @@ async function avviaArchivio() {
   mostraOrfane();
 }
 if (document.readyState === 'complete') setTimeout(avviaArchivio); else addEventListener('load', () => setTimeout(avviaArchivio));
+
+/* ------------------------------------------------ videata di controllo: legge i campi, non li tocca (i gialli restano gialli) */
+function riepilogo() {
+  const d = raccogli(), [err, avv] = controlli(d), a = d.creditore.avvocato, b = d.debitore;
+  const giallo = (...ids) => ids.some(id => $(id).classList.contains('auto'));
+  const v = (testo, auto, manca = 'manca') => testo ? `<span${auto ? ' class="gi"' : ''}>${esc(testo)}</span>` : `<span class="no">${manca}</span>`;
+  const r = (nome, html, grande) => `<div><dt>${nome}</dt><dd${grande ? ' class="gr"' : ''}>${html}</dd></div>`;
+  const art = (k, titolo, corpo, cl) => `<article class="${cl || ''}" style="--k:${k}"><h3>${titolo}</h3>${corpo}</article>`;
+  // PEC vuota: la generazione la prende dal registro, quindi qui si vede quella che andrà nel verbale
+  const pecAvv = a.pec || (elenco.get('AVV. ' + a.nome) || {}).pec || '', pecDeb = b.pec || (elenco.get(b.codice_fiscale) || {}).pec || '';
+  const come = b.notifica === 'posta' ? 'per posta' : pecDeb ? 'via PEC' : 'a mani';
+  const data = id => { const x = $(id).value; return x ? `${x.slice(8, 10)}/${x.slice(5, 7)}/${x.slice(0, 4)}` : ''; };
+  const c = V.centesimi(val('prec_importo'));
+  const blocchiTit = [...document.querySelectorAll('.titolo')].filter(x => x.querySelector('.anteprima').textContent);
+  const titoli = d.titoli.map((t, i) => r(d.titoli.length > 1 ? `Titolo ${i + 1}` : 'Titolo esecutivo',
+    v(t.descrizione + (t.autorita ? ` del ${t.autorita}` : '') + (t.data ? (t.autorita ? ' emesso il ' : ' del ') + t.data : '') + (t.extra ? `, ${t.extra}` : ''), blocchiTit[i] && blocchiTit[i].querySelector('.auto')))).join('') || r('Titolo esecutivo', v(''));
+  const blocchiTerzi = [...document.querySelectorAll('.terzo')].filter(x => x.querySelector('[data-k="denominazione"]').value.trim());
+  const terzi = d.terzi.map((t, i) => {
+    const g = k => blocchiTerzi[i].querySelector(`[data-k="${k}"]`).classList.contains('auto'), pec = t.pec || (cercaCodice(t.codice) || {}).pec;
+    const luogo = [t.indirizzo, t.comune].filter(Boolean).join(', ');
+    return `<tr><td>${i + 1}</td><td>${v(t.denominazione, g('denominazione'))}</td><td>${v(t.codice, g('codice'))}</td><td>${t.notifica ? (t.notifica === 'posta' ? 'per posta: ' : 'a mani: ') + v(luogo, g('comune') || g('indirizzo'), 'manca il luogo') : v(pec, t.pec ? g('pec') : true, 'manca la PEC')}</td></tr>`;
+  }).join('');
+  $('riep_corpo').innerHTML = `<ul class="msg">${err.map(e => `<li class="e">${esc(e)}</li>`).join('')}${avv.map(e => `<li class="w">${esc(e)}</li>`).join('')}</ul>` +
+    art('#23687a', '1. Atto', '<dl>' + r('Cronologico RB', v(d.cron_rb)) + r('Numero Mod. ' + esc(d.mod_tipo), v(d.mod_c, giallo('mod_c'))) + r("Data dell'atto", v(data('data_atto'))) + r('Funzionario che firma', v(d.ufficiale)) +
+      r('Istanza di ricerca beni', v(data('data_istanza'))) + r('Comunicazione del verbale RB', v(data('data_comunic'))) +
+      r('Ufficio UNEP', v(d.ufficio_sede && (d.ufficio_tipo === 'CORTE' ? "Corte d'Appello di " : 'Tribunale di ') + d.ufficio_sede)) + r('Luogo della firma', v(d.luogo)) + '</dl>', 'atto') +
+    '<div class="tre">' +
+    art('#3a6b4a', '2. Creditore e difensore', '<dl>' + r('Creditore', v(d.creditore.nome, giallo('creditore'))) + r('Avvocato', v(a.nome, giallo('avv_nome'))) + r("PEC dell'avvocato", v(pecAvv, a.pec ? giallo('avv_pec') : true), 1) +
+      r('Domicilio eletto', v([a.indirizzo, a.comune].filter(Boolean).join(', '), giallo('avv_ind', 'avv_comune'))) + '</dl>') +
+    art('#744273', '3. Debitore', '<dl>' + r('Debitore' + (b.persona_giuridica ? ' (persona giuridica)' : ''), v(b.nome, giallo('deb_nome'))) + r('Codice fiscale / P. IVA', v(b.codice_fiscale, giallo('deb_cf')), 1) +
+      r('Indirizzo', v([b.indirizzo, b.comune].filter(Boolean).join(', '), giallo('deb_ind', 'deb_comune'))) + r('Notifica', come + (come === 'via PEC' ? ': ' + v(pecDeb, b.pec ? giallo('deb_pec') : true) : '')) + '</dl>') +
+    art('#475a72', '4. Titolo e precetto', '<dl>' + titoli + r('Precetto notificato il', v(data('prec_notifica'), giallo('prec_notifica'))) + r('Importo del precetto', v(c && '€ ' + V.euro(c), giallo('prec_importo')), 1) +
+      r('Somma pignorata (art. 546)', c ? '€ ' + V.euro(V.somma546(c)) : v('')) + '</dl>') + '</div>' +
+    art('#8a4f2c', `5. Terzi (${d.terzi.length})`, terzi ? `<table><tr><th></th><th>Denominazione</th><th>Codice fiscale / P. IVA</th><th>Notifica</th></tr>${terzi}</table>` : `<dl>${r('Terzi', v('', 0, 'nessun terzo'))}</dl>`);
+  $('riep_genera').disabled = $('genera').disabled || err.length > 0;
+  $('riep').showModal();
+}
+$('apri_riep').onclick = riepilogo;
+$('riep_via').onclick = () => $('riep').close();
+/* genera con lo stesso comando del riquadro 6: la videata si chiude e si vedono i file da scaricare */
+$('riep_genera').onclick = async () => {
+  $('riep').close();
+  const vedi = () => $('file').scrollIntoView({ block: 'center' });
+  $('genera').scrollIntoView({ block: 'center' });
+  await $('genera').onclick(); vedi();
+};
 
 /* ------------------------------------------------ avvio */
 aggiornaListe();
