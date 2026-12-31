@@ -4,7 +4,7 @@ Pagina che scrive i verbali di pignoramento presso terzi ex art. 492-bis c.p.c. 
 
 È un solo file HTML: si apre nel browser con un doppio clic, senza installare niente, e funziona anche senza rete. I dati inseriti restano sul computer.
 
-Versione attuale: 1.6 del 30 dicembre 2026. Che cosa è cambiato si legge nelle [novità delle versioni](CHANGELOG.md).
+Versione attuale: 1.6.1 del 31 dicembre 2026. Che cosa è cambiato si legge nelle [novità delle versioni](CHANGELOG.md).
 
 ## Come si scarica
 
@@ -12,7 +12,7 @@ Versione attuale: 1.6 del 30 dicembre 2026. Che cosa è cambiato si legge nelle 
 2. Cliccare il file con il tasto destro e scegliere Estrai tutto.
 3. Nella cartella estratta fare doppio clic su "Verbali 492-bis.html".
 
-La cartella contiene anche il [manuale d'uso](Verbali%20492-bis%2C%20manuale%20d%27uso%201.4.pdf), scritto per la versione 1.4, e l'icona per un eventuale collegamento sul desktop.
+La cartella contiene anche il [manuale d'uso](Verbali%20492-bis%2C%20manuale%20d%27uso%201.6.1.pdf) e l'icona per un eventuale collegamento sul desktop.
 
 ## Aggiornamenti
 
@@ -26,6 +26,6 @@ In questo spazio non si caricano precetti, stampe di GSU, verbali o altri file c
 
 ## Componenti di altri autori
 
-La pagina contiene pdf.js (Mozilla Foundation, licenza Apache 2.0), ONNX Runtime Web (Microsoft, licenza MIT), i modelli di riconoscimento PP-OCR, le librerie pdf-lib e fontkit, i caratteri Inter e Cinzel e una foto di Tingey Injury Law Firm (licenza Unsplash). L'elenco degli enti pubblici viene dall'Indice delle pubbliche amministrazioni (IPA), fermo al 26 dicembre 2026.
+La pagina contiene pdf.js (Mozilla Foundation, licenza Apache 2.0), ONNX Runtime Web (Microsoft, licenza MIT), i modelli di riconoscimento PP-OCR, le librerie pdf-lib e fontkit, i caratteri Inter e Cinzel e tre foto con licenza Unsplash, una delle quali di Tingey Injury Law Firm. L'elenco degli enti pubblici viene dall'Indice delle pubbliche amministrazioni (IPA), fermo al 26 dicembre 2026.
 
 © 2026 Vincenzo Gattullo

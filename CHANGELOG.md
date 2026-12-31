@@ -1,5 +1,13 @@
 # Novità delle versioni
 
+## 1.6.1, 31 dicembre 2026
+
+- I riquadri da compilare sono affiancati, come nella videata di controllo: su uno schermo grande, di solito, atto, parti, titolo e terzi si vedono senza scorrere la pagina.
+- I pulsanti per caricare i dati sono nei riquadri che riempiono: "Carica stampa registro (.jrprint)" in Creditore e difensore, "Carica precetto" in Titoli e precetto. A destra restano i dati letti dal precetto.
+- Gli avvisi "manca..." non ci sono più: i dati mancanti sono in rosso in "Controlla tutti i dati in una videata". Finché ne manca uno i verbali non si generano, come prima.
+- Il codice fiscale o la partita IVA del debitore che non torna non blocca più i verbali, perché l'errore può essere già negli atti: compare un avviso e il campo resta segnato in rosso.
+- Il manuale d'uso è riscritto per questa versione e comincia dal caricamento dei dati.
+
 ## 1.6, 30 dicembre 2026
 
 - Pignoramento d'ufficio, quando c'è un solo bene: la data della comunicazione del verbale RB si può lasciare vuota. La pagina avvisa e il verbale esce senza le premesse sulla comunicazione all'avvocato e sulla sua scelta.
